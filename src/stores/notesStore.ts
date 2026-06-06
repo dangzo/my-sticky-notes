@@ -1,26 +1,36 @@
 import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import type { NotesState } from './notesStore.types'
 import type { Note } from '@/types/note'
 
-export const useNotesStore = create<NotesState>((set) => ({
-  // data
-  notes: [],
+export const useNotesStore = create<NotesState>()(
+  // Using Zustand "persist" to store the notes state in localStorage
+  // to maintain data across page reloads
+  persist(
+    (set) => ({
+      notes: [],
 
-  // actions
-  addNote: (note: Omit<Note, 'id'>) =>
-    set((state) => ({
-      notes: [...state.notes, { ...note, id: crypto.randomUUID() }],
-    })),
- 
-  updateNote: (id: string, patch: Partial<Omit<Note, 'id'>>) =>
-    set((state) => ({
-      notes: state.notes.map((note) =>
-        note.id === id ? { ...note, ...patch } : note,
-      ),
-    })),
+      addNote: (note: Omit<Note, 'id'>) =>
+        set((state) => ({
+          notes: [...state.notes, { ...note, id: crypto.randomUUID() }],
+        })),
 
-  removeNote: (id: string) =>
-    set((state) => ({
-      notes: state.notes.filter((note) => note.id !== id),
-    })),
-}))
+      updateNote: (id: string, patch: Partial<Omit<Note, 'id'>>) =>
+        set((state) => ({
+          notes: state.notes.map((note) =>
+            note.id === id ? { ...note, ...patch } : note,
+          ),
+        })),
+
+      removeNote: (id: string) =>
+        set((state) => ({
+          notes: state.notes.filter((note) => note.id !== id),
+        })),
+    }),
+    {
+      name: 'my-sticky-notes',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ notes: state.notes }),
+    },
+  ),
+)
