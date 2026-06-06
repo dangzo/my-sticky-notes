@@ -50,7 +50,7 @@ export function Board({
   }, [])
 
   /**
-   * preview: the current rectangle being created (while dragging to create a new note)
+   * preview: Note in creation phase (while dragging to create a new note)
    * boardHandlers: event handlers for the board to handle note creation
    *  - onPointerDown: start creating a new note
    *  - onPointerMove: update the preview rectangle while dragging
@@ -121,6 +121,7 @@ export function Board({
   return (
     <div ref={boardRef} className={styles.board} {...boardHandlers}>
       <Guidelines />
+
       {notes.map((note) => {
         const displayNote = getResizedNoteRect(getMovedNoteRect(note))
         const isDragging = draggingId === note.id
@@ -148,6 +149,7 @@ export function Board({
           />
         )
       })}
+
       {preview && (
         <div
           className={styles.preview}
@@ -159,6 +161,7 @@ export function Board({
           }}
         />
       )}
+
       <TrashZone
         zoneRef={trashZoneRef}
         className={styles.trashZone}

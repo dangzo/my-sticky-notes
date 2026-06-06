@@ -13,6 +13,7 @@
   border: 2px dashed #ca8a04;
   background: rgba(254, 240, 138, 0.35);
   pointer-events: none;
+  z-index: 1000;
 }
 
 .trashZone {
