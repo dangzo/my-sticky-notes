@@ -1,10 +1,14 @@
-import './App.css'
+import styles from './App.module.css'
+import { Board } from '@/components/Board/Board'
+import { useNotes } from '@/hooks/useNotes'
 
 function App() {
+  const { notes } = useNotes()
+
   return (
-    <>
-      <h1>My Sticky Notes</h1>
-    </>
+    <div className={styles.app}>
+      <Board notes={notes} />
+    </div>
   )
 }
 

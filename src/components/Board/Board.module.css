@@ -1,0 +1,6 @@
+.board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #f5f0e8;
+}
