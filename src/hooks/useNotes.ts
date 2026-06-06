@@ -1,15 +1,10 @@
-import type { Note } from '@/types/note'
-
-const seedNotes: Note[] = [
-  {
-    id: 'seed-1',
-    x: 120,
-    y: 80,
-    width: 160,
-    height: 160,
-  },
-]
+import { useNotesStore } from '@/stores/notesStore'
 
 export function useNotes() {
-  return { notes: seedNotes }
+  const notes = useNotesStore((state) => state.notes)
+  const addNote = useNotesStore((state) => state.addNote)
+  const updateNote = useNotesStore((state) => state.updateNote)
+  const removeNote = useNotesStore((state) => state.removeNote)
+
+  return { notes, addNote, updateNote, removeNote }
 }
