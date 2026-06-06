@@ -1,14 +1,6 @@
+import { NOTE_COLORS } from '@/data/note'
 import styles from './Note.module.css'
 import type { NoteHeaderProps } from './Note.types'
-
-const NOTE_COLORS = [
-  '#dac848',
-  '#fecaca',
-  '#bfdbfe',
-  '#bbf7d0',
-  '#fbcfe8',
-  '#ddd6fe',
-]
 
 export function NoteHeader({
   noteColor,

@@ -1,4 +1,4 @@
-import { DEFAULT_NOTE_COLOR } from '@/types/note'
+import { DEFAULT_NOTE_COLOR } from '../../data/note'
 import { NoteBody } from './NoteBody'
 import { NoteHeader } from './NoteHeader'
 import { NoteResizeHandler } from './NoteResizeHandler'

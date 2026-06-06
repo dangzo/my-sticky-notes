@@ -5,7 +5,7 @@ import { TrashZone } from '@/components/TrashZone/TrashZone'
 import { useNoteCreate } from '@/hooks/useNoteCreate'
 import { useNoteMove } from '@/hooks/useNoteMove'
 import { useNoteResize } from '@/hooks/useNoteResize'
-import { DEFAULT_NOTE_COLOR } from '@/types/note'
+import { DEFAULT_NOTE_COLOR } from '@/data/note'
 import styles from './Board.module.css'
 
 type BoardProps = {
