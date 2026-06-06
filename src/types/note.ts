@@ -1,3 +1,5 @@
+export const DEFAULT_NOTE_COLOR = '#fef08a'
+
 export type Note = {
   id: string
   x: number
@@ -5,6 +7,7 @@ export type Note = {
   width: number
   height: number
   text: string
+  color: string
 }
 
 export type Rect = Pick<Note, 'x' | 'y' | 'width' | 'height'>

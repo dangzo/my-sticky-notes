@@ -5,6 +5,7 @@ import { TrashZone } from '@/components/TrashZone/TrashZone'
 import { useNoteCreate } from '@/hooks/useNoteCreate'
 import { useNoteMove } from '@/hooks/useNoteMove'
 import { useNoteResize } from '@/hooks/useNoteResize'
+import { DEFAULT_NOTE_COLOR } from '@/types/note'
 import styles from './Board.module.css'
 
 type BoardProps = {
@@ -13,6 +14,7 @@ type BoardProps = {
   onMoveNote: (id: string, position: Pick<NoteModel, 'x' | 'y'>) => void
   onResizeNote: (id: string, size: Pick<NoteModel, 'width' | 'height'>) => void
   onUpdateNoteText: (id: string, text: string) => void
+  onUpdateNoteColor: (id: string, color: string) => void
   onDeleteNote: (id: string) => void
 }
 
@@ -22,6 +24,7 @@ export function Board({
   onMoveNote,
   onResizeNote,
   onUpdateNoteText,
+  onUpdateNoteColor,
   onDeleteNote,
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
@@ -52,7 +55,12 @@ export function Board({
    */
   const { preview, boardHandlers } = useNoteCreate({
     boardRef,
-    onCreate: (rect) => onCreateNote({ ...rect, text: '' }),
+    onCreate: (rect) =>
+      onCreateNote({
+        ...rect,
+        text: '',
+        color: DEFAULT_NOTE_COLOR,
+      }),
   })
 
   const {
@@ -126,6 +134,7 @@ export function Board({
             }
             resizePointerHandlers={resizeHandlers}
             onTextChange={(text) => onUpdateNoteText(note.id, text)}
+            onColorChange={(color) => onUpdateNoteColor(note.id, color)}
           />
         )
       })}

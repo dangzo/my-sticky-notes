@@ -1,5 +1,15 @@
 import type { Note as NoteModel } from '@/types/note'
+import { DEFAULT_NOTE_COLOR } from '@/types/note'
 import styles from './Note.module.css'
+
+const NOTE_COLORS = [
+  '#fef08a',
+  '#fecaca',
+  '#bfdbfe',
+  '#bbf7d0',
+  '#fbcfe8',
+  '#ddd6fe',
+]
 
 type NotePointerHandlers = {
   onPointerMove?: (event: React.PointerEvent<HTMLDivElement>) => void
@@ -12,6 +22,7 @@ type NoteProps = {
   isDragging?: boolean
   isResizing?: boolean
   onTextChange: (value: string) => void
+  onColorChange: (value: string) => void
   onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
   pointerHandlers?: NotePointerHandlers
   onResizePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
@@ -23,6 +34,7 @@ export function Note({
   isDragging = false,
   isResizing = false,
   onTextChange,
+  onColorChange,
   onPointerDown,
   pointerHandlers,
   onResizePointerDown,
@@ -44,6 +56,7 @@ export function Note({
         top: note.y,
         width: note.width,
         height: note.height,
+        backgroundColor: note.color || DEFAULT_NOTE_COLOR,
       }}
     >
       <div
@@ -55,6 +68,25 @@ export function Note({
         <span className={styles.moveGrip} aria-hidden="true">
           ::::::
         </span>
+        <div className={styles.colorPicker}>
+          {NOTE_COLORS.map((color) => {
+            const isSelected = note.color === color
+
+            return (
+              <button
+                key={color}
+                type="button"
+                className={styles.colorButton}
+                aria-label={`Set note color ${color}`}
+                aria-pressed={isSelected}
+                data-selected={isSelected}
+                style={{ backgroundColor: color }}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => onColorChange(color)}
+              />
+            )
+          })}
+        </div>
       </div>
       <textarea
         className={styles.textarea}

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { NotesState } from './notesStore.types'
-import type { Note } from '@/types/note'
+import { DEFAULT_NOTE_COLOR, type Note } from '@/types/note'
 
 export const useNotesStore = create<NotesState>()(
   // Using Zustand "persist" to store the notes state in localStorage
@@ -12,7 +12,14 @@ export const useNotesStore = create<NotesState>()(
 
       addNote: (note: Omit<Note, 'id'>) =>
         set((state) => ({
-          notes: [...state.notes, { ...note, id: crypto.randomUUID() }],
+          notes: [
+            ...state.notes,
+            {
+              ...note,
+              color: note.color || DEFAULT_NOTE_COLOR,
+              id: crypto.randomUUID(),
+            },
+          ],
         })),
 
       updateNote: (id: string, patch: Partial<Omit<Note, 'id'>>) =>

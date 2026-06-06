@@ -13,6 +13,7 @@ function App() {
         onMoveNote={(id, position) => updateNote(id, position)}
         onResizeNote={(id, size) => updateNote(id, size)}
         onUpdateNoteText={(id, text) => updateNote(id, { text })}
+        onUpdateNoteColor={(id, color) => updateNote(id, { color })}
         onDeleteNote={removeNote}
       />
     </div>

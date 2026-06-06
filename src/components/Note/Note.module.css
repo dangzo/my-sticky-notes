@@ -14,11 +14,13 @@
 .moveHandle {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
   height: 28px;
+  padding: 0 8px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.15);
-  background: rgba(234, 179, 8, 0.28);
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(2px);
   cursor: grab;
   user-select: none;
 }
@@ -36,6 +38,26 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: rgba(31, 41, 55, 0.75);
+}
+
+.colorPicker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.colorButton {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 24, 39, 0.4);
+  padding: 0;
+  cursor: pointer;
+}
+
+.colorButton[data-selected='true'] {
+  outline: 2px solid rgba(17, 24, 39, 0.65);
+  outline-offset: 1px;
 }
 
 .textarea {
