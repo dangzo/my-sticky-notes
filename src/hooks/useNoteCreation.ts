@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
 import type { Rect } from '@/types/note'
+import { getBoardBounds, getBoardPoint } from '@/utils/boardCoordinates'
 import {
   clampRectToBounds,
   isValidNoteSize,
@@ -24,17 +25,9 @@ export function useNoteCreation({
   // - clientX and clientY are the coordinates of the pointer event
   // - the function returns the point on the board
   // - if the board is not found, the function returns null
-  const getBoardPoint = useCallback(
-    (clientX: number, clientY: number): Point | null => {
-      const board = boardRef.current
-      if (!board) return null
-
-      const rect = board.getBoundingClientRect()
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top,
-      }
-    },
+  const toBoardPoint = useCallback(
+    (clientX: number, clientY: number): Point | null =>
+      getBoardPoint(boardRef.current, clientX, clientY),
     [boardRef],
   )
 
@@ -44,14 +37,14 @@ export function useNoteCreation({
       if (event.button !== 0) return
       if (event.target !== event.currentTarget) return
 
-      const point = getBoardPoint(event.clientX, event.clientY)
+      const point = toBoardPoint(event.clientX, event.clientY)
       if (!point) return
 
       startRef.current = point
       setPreview({ x: point.x, y: point.y, width: 0, height: 0 })
       event.currentTarget.setPointerCapture(event.pointerId)
     },
-    [getBoardPoint],
+    [toBoardPoint],
   )
 
   // handle pointer move (= update the preview)
@@ -59,7 +52,7 @@ export function useNoteCreation({
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (!startRef.current) return
 
-      const point = getBoardPoint(event.clientX, event.clientY)
+      const point = toBoardPoint(event.clientX, event.clientY)
       if (!point) return
 
       setPreview(
@@ -71,7 +64,7 @@ export function useNoteCreation({
         ),
       )
     },
-    [getBoardPoint],
+    [toBoardPoint],
   )
 
   // reset the create note preview
@@ -85,10 +78,10 @@ export function useNoteCreation({
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (!startRef.current) return
 
-      const point = getBoardPoint(event.clientX, event.clientY)
-      const board = boardRef.current
+      const point = toBoardPoint(event.clientX, event.clientY)
+      const bounds = getBoardBounds(boardRef.current)
 
-      if (point && board) {
+      if (point && bounds) {
         const rect = rectFromPoints(
           startRef.current.x,
           startRef.current.y,
@@ -97,21 +90,14 @@ export function useNoteCreation({
         )
 
         if (isValidNoteSize(rect)) {
-          onCreate(
-            clampRectToBounds(rect, {
-              x: 0,
-              y: 0,
-              width: board.clientWidth,
-              height: board.clientHeight,
-            }),
-          )
+          onCreate(clampRectToBounds(rect, bounds))
         }
       }
 
       reset()
       event.currentTarget.releasePointerCapture(event.pointerId)
     },
-    [boardRef, getBoardPoint, onCreate, reset],
+    [boardRef, toBoardPoint, onCreate, reset],
   )
 
   // handle lost pointer capture, which is 
