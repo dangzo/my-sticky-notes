@@ -1,4 +1,4 @@
-import type { Note, Rect } from '@/types/note'
+import type { Note } from '@/types/note'
 
 export type NotesState = {
   // data
@@ -9,7 +9,7 @@ export type NotesState = {
 
   updateNote: (
     id: string,
-    patch: Partial<Rect>,
+    patch: Partial<Omit<Note, 'id'>>,
   ) => void
   
   removeNote: (id: string) => void

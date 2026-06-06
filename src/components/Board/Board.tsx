@@ -12,6 +12,7 @@ type BoardProps = {
   onCreateNote: (rect: Omit<NoteModel, 'id'>) => void
   onMoveNote: (id: string, position: Pick<NoteModel, 'x' | 'y'>) => void
   onResizeNote: (id: string, size: Pick<NoteModel, 'width' | 'height'>) => void
+  onUpdateNoteText: (id: string, text: string) => void
   onDeleteNote: (id: string) => void
 }
 
@@ -20,6 +21,7 @@ export function Board({
   onCreateNote,
   onMoveNote,
   onResizeNote,
+  onUpdateNoteText,
   onDeleteNote,
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
@@ -50,7 +52,7 @@ export function Board({
    */
   const { preview, boardHandlers } = useNoteCreate({
     boardRef,
-    onCreate: onCreateNote,
+    onCreate: (rect) => onCreateNote({ ...rect, text: '' }),
   })
 
   const {
@@ -123,6 +125,7 @@ export function Board({
               handleResizePointerDown(note, event)
             }
             resizePointerHandlers={resizeHandlers}
+            onTextChange={(text) => onUpdateNoteText(note.id, text)}
           />
         )
       })}

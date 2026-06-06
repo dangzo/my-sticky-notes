@@ -11,6 +11,7 @@ type NoteProps = {
   note: NoteModel
   isDragging?: boolean
   isResizing?: boolean
+  onTextChange: (value: string) => void
   onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
   pointerHandlers?: NotePointerHandlers
   onResizePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
@@ -21,6 +22,7 @@ export function Note({
   note,
   isDragging = false,
   isResizing = false,
+  onTextChange,
   onPointerDown,
   pointerHandlers,
   onResizePointerDown,
@@ -46,7 +48,13 @@ export function Note({
       onPointerDown={onPointerDown}
       {...pointerHandlers}
     >
-      Note
+      <textarea
+        className={styles.textarea}
+        value={note.text}
+        placeholder="Write your note..."
+        onPointerDown={(event) => event.stopPropagation()}
+        onChange={(event) => onTextChange(event.target.value)}
+      />
       <div
         className={styles.resizeHandle}
         onPointerDown={onResizePointerDown}
