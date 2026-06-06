@@ -45,9 +45,17 @@ export function Note({
         width: note.width,
         height: note.height,
       }}
-      onPointerDown={onPointerDown}
-      {...pointerHandlers}
     >
+      <div
+        className={styles.moveHandle}
+        onPointerDown={onPointerDown}
+        {...pointerHandlers}
+        aria-label="Move note"
+      >
+        <span className={styles.moveGrip} aria-hidden="true">
+          ::::::
+        </span>
+      </div>
       <textarea
         className={styles.textarea}
         value={note.text}
