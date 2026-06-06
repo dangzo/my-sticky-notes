@@ -8,6 +8,7 @@ export type Note = {
   height: number
   text: string
   color: string
+  zIndex: number
 }
 
 export type Rect = Pick<Note, 'x' | 'y' | 'width' | 'height'>

@@ -11,6 +11,8 @@ export type NotesState = {
     id: string,
     patch: Partial<Omit<Note, 'id'>>,
   ) => void
+
+  bringNoteToFront: (id: string) => void
   
   removeNote: (id: string) => void
 }

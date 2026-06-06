@@ -15,6 +15,7 @@ type BoardProps = {
   onResizeNote: (id: string, size: Pick<NoteModel, 'width' | 'height'>) => void
   onUpdateNoteText: (id: string, text: string) => void
   onUpdateNoteColor: (id: string, color: string) => void
+  onBringNoteToFront: (id: string) => void
   onDeleteNote: (id: string) => void
 }
 
@@ -25,6 +26,7 @@ export function Board({
   onResizeNote,
   onUpdateNoteText,
   onUpdateNoteColor,
+  onBringNoteToFront,
   onDeleteNote,
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
@@ -60,6 +62,7 @@ export function Board({
         ...rect,
         text: '',
         color: DEFAULT_NOTE_COLOR,
+        zIndex: 1,
       }),
   })
 
@@ -127,14 +130,19 @@ export function Board({
             note={displayNote}
             isDragging={isDragging}
             isResizing={isResizing}
-            onPointerDown={(event) => handleNotePointerDown(note, event)}
+            onPointerDown={(event) => {
+              onBringNoteToFront(note.id)
+              handleNotePointerDown(note, event)
+            }}
             pointerHandlers={movePointerHandlers}
-            onResizePointerDown={(event) =>
+            onResizePointerDown={(event) => {
+              onBringNoteToFront(note.id)
               handleResizePointerDown(note, event)
-            }
+            }}
             resizePointerHandlers={resizeHandlers}
             onTextChange={(text) => onUpdateNoteText(note.id, text)}
             onColorChange={(color) => onUpdateNoteColor(note.id, color)}
+            onInteract={() => onBringNoteToFront(note.id)}
           />
         )
       })}

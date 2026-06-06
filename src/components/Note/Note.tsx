@@ -23,6 +23,7 @@ type NoteProps = {
   isResizing?: boolean
   onTextChange: (value: string) => void
   onColorChange: (value: string) => void
+  onInteract: () => void
   onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
   pointerHandlers?: NotePointerHandlers
   onResizePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
@@ -35,12 +36,14 @@ export function Note({
   isResizing = false,
   onTextChange,
   onColorChange,
+  onInteract,
   onPointerDown,
   pointerHandlers,
   onResizePointerDown,
   resizePointerHandlers,
 }: NoteProps) {
   const noteColor = note.color || DEFAULT_NOTE_COLOR
+  const noteZIndex = note.zIndex ?? 1
 
   const noteClassName = [
     styles.note,
@@ -58,6 +61,7 @@ export function Note({
         top: note.y,
         width: note.width,
         height: note.height,
+        zIndex: noteZIndex,
         backgroundColor: noteColor,
         borderColor: noteColor,
       }}
@@ -84,8 +88,14 @@ export function Note({
                 aria-pressed={isSelected}
                 data-selected={isSelected}
                 style={{ backgroundColor: color }}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => onColorChange(color)}
+                onPointerDown={(event) => {
+                  event.stopPropagation()
+                  onInteract()
+                }}
+                onClick={() => {
+                  onInteract()
+                  onColorChange(color)
+                }}
               />
             )
           })}
@@ -95,7 +105,11 @@ export function Note({
         className={styles.textarea}
         value={note.text}
         placeholder="Write your note..."
-        onPointerDown={(event) => event.stopPropagation()}
+        onPointerDown={(event) => {
+          event.stopPropagation()
+          onInteract()
+        }}
+        onFocus={onInteract}
         onChange={(event) => onTextChange(event.target.value)}
       />
       <div

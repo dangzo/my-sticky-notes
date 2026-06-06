@@ -3,6 +3,15 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { NotesState } from './notesStore.types'
 import { DEFAULT_NOTE_COLOR, type Note } from '@/types/note'
 
+function getNextZIndex(notes: Note[]): number {
+  const maxZIndex = notes.reduce((max, note) => {
+    const currentZIndex = note.zIndex ?? 1
+    return Math.max(max, currentZIndex)
+  }, 0)
+
+  return maxZIndex + 1
+}
+
 export const useNotesStore = create<NotesState>()(
   // Using Zustand "persist" to store the notes state in localStorage
   // to maintain data across page reloads
@@ -17,6 +26,7 @@ export const useNotesStore = create<NotesState>()(
             {
               ...note,
               color: note.color || DEFAULT_NOTE_COLOR,
+              zIndex: getNextZIndex(state.notes),
               id: crypto.randomUUID(),
             },
           ],
@@ -28,6 +38,17 @@ export const useNotesStore = create<NotesState>()(
             note.id === id ? { ...note, ...patch } : note,
           ),
         })),
+
+      bringNoteToFront: (id: string) =>
+        set((state) => {
+          const nextZIndex = getNextZIndex(state.notes)
+
+          return {
+            notes: state.notes.map((note) =>
+              note.id === id ? { ...note, zIndex: nextZIndex } : note,
+            ),
+          }
+        }),
 
       removeNote: (id: string) =>
         set((state) => ({
