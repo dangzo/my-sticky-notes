@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { Note as NoteModel } from '@/types/note'
 import { Note } from '@/components/Note/Note'
 import { TrashZone } from '@/components/TrashZone/TrashZone'
+import { Guidelines } from '@/components/Guidelines/Guidelines'
 import { useNoteCreate } from '@/hooks/useNoteCreate'
 import { useNoteMove } from '@/hooks/useNoteMove'
 import { useNoteResize } from '@/hooks/useNoteResize'
@@ -119,6 +120,7 @@ export function Board({
 
   return (
     <div ref={boardRef} className={styles.board} {...boardHandlers}>
+      <Guidelines />
       {notes.map((note) => {
         const displayNote = getResizedNoteRect(getMovedNoteRect(note))
         const isDragging = draggingId === note.id
