@@ -40,6 +40,8 @@ export function Note({
   onResizePointerDown,
   resizePointerHandlers,
 }: NoteProps) {
+  const noteColor = note.color || DEFAULT_NOTE_COLOR
+
   const noteClassName = [
     styles.note,
     isDragging ? styles.dragging : '',
@@ -56,7 +58,8 @@ export function Note({
         top: note.y,
         width: note.width,
         height: note.height,
-        backgroundColor: note.color || DEFAULT_NOTE_COLOR,
+        backgroundColor: noteColor,
+        borderColor: noteColor,
       }}
     >
       <div
@@ -70,7 +73,7 @@ export function Note({
         </span>
         <div className={styles.colorPicker}>
           {NOTE_COLORS.map((color) => {
-            const isSelected = note.color === color
+            const isSelected = noteColor === color
 
             return (
               <button
