@@ -18,7 +18,7 @@ export function Note({
   resizePointerHandlers,
 }: NoteProps) {
   const noteColor = note.color || DEFAULT_NOTE_COLOR
-  const noteZIndex = note.zIndex ?? 1
+  const noteZIndex = isDragging || isResizing ? 100 : (note.zIndex ?? 1)
 
   const noteClassName = [
     styles.note,
