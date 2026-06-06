@@ -3,11 +3,11 @@ import { Board } from '@/components/Board/Board'
 import { useNotes } from '@/hooks/useNotes'
 
 function App() {
-  const { notes } = useNotes()
+  const { notes, addNote } = useNotes()
 
   return (
     <div className={styles.app}>
-      <Board notes={notes} />
+      <Board notes={notes} onCreateNote={addNote} />
     </div>
   )
 }

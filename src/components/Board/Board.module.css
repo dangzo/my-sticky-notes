@@ -3,4 +3,14 @@
   flex: 1;
   min-height: 0;
   background: #f5f0e8;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.preview {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #ca8a04;
+  background: rgba(254, 240, 138, 0.35);
+  pointer-events: none;
 }
