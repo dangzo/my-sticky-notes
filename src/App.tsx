@@ -3,7 +3,7 @@ import { Board } from '@/components/Board/Board'
 import { useNotes } from '@/hooks/useNotes'
 
 function App() {
-  const { notes, addNote, updateNote } = useNotes()
+  const { notes, addNote, updateNote, removeNote } = useNotes()
 
   return (
     <div className={styles.app}>
@@ -12,6 +12,7 @@ function App() {
         onCreateNote={addNote}
         onMoveNote={(id, position) => updateNote(id, position)}
         onResizeNote={(id, size) => updateNote(id, size)}
+        onDeleteNote={removeNote}
       />
     </div>
   )

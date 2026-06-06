@@ -152,10 +152,15 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
     onLostPointerCapture: handleLostPointerCapture,
   }
 
+  const cancelMove = useCallback(() => {
+    syncMoving(null)
+  }, [syncMoving])
+
   return {
     draggingId: moving?.id ?? null,
     getNoteRect,
     handleNotePointerDown,
     moveHandlers,
+    cancelMove,
   }
 }

@@ -14,3 +14,12 @@
   background: rgba(254, 240, 138, 0.35);
   pointer-events: none;
 }
+
+.trashZone {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: min(360px, calc(100% - 32px));
+  margin: 0;
+  pointer-events: none;
+}
