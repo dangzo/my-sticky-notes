@@ -1,4 +1,4 @@
-import type { Rect } from '@/types/note'
+import type { Point, Rect } from '@/types/note'
 
 export const MIN_NOTE_WIDTH = 80
 export const MIN_NOTE_HEIGHT = 80
@@ -60,4 +60,22 @@ export function clampRectToBounds(rect: Rect, bounds: Bounds): Rect {
   )
 
   return { x, y, width, height }
+}
+
+export function resizeRectFromBottomRight(
+  origin: Rect,
+  pointer: Point,
+  bounds: Bounds,
+  minWidth = MIN_NOTE_WIDTH,
+  minHeight = MIN_NOTE_HEIGHT,
+): Rect {
+  const maxWidth = bounds.x + bounds.width - origin.x
+  const maxHeight = bounds.y + bounds.height - origin.y
+
+  return {
+    x: origin.x,
+    y: origin.y,
+    width: Math.max(minWidth, Math.min(pointer.x - origin.x, maxWidth)),
+    height: Math.max(minHeight, Math.min(pointer.y - origin.y, maxHeight)),
+  }
 }

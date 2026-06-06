@@ -1,4 +1,4 @@
-type Point = { x: number; y: number }
+import type { Point } from '@/types/note'
 
 // helper function to get the point on the board (x, y)
 export function getBoardPoint(

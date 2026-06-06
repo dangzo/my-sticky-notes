@@ -1,9 +1,7 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import type { Note, Rect } from '@/types/note'
+import type { Note, Point, Rect } from '@/types/note'
 import { getBoardBounds, getBoardPoint } from '@/utils/boardCoordinates'
 import { clampRectToBounds } from '@/utils/geometry'
-
-type Point = { x: number; y: number }
 
 type MovingState = {
   id: string
@@ -21,22 +19,62 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
   const [moving, setMoving] = useState<MovingState | null>(null)
   const movingRef = useRef<MovingState | null>(null)
 
+  // Sync state and ref to ensure we have the latest moving state in event handlers
   const syncMoving = useCallback((state: MovingState | null) => {
     movingRef.current = state
     setMoving(state)
   }, [])
 
-  // helper function to get the note rectangle:
-  // - if the note is moving, return the current rectangle
-  // - otherwise, return the original rectangle (x, y, width, height)
-  const getNoteRect = useCallback((note: Note): Note => {
-    if (moving?.id === note.id) {
-      return { ...note, ...moving.current }
-    }
-    return note
-  }, [moving])
+  // Get the current rect of a note, using the moving state if it's the active note being moved
+  const getNoteRect = useCallback(
+    (note: Note): Note => {
+      if (moving?.id === note.id) {
+        return { ...note, ...moving.current }
+      }
+      return note
+    },
+    [moving],
+  )
 
-  // handle pointer down (= start moving the note)
+  // Commit the move by calling onMove with the final position and clearing the moving state
+  const commitMove = useCallback(
+    (event?: React.PointerEvent<HTMLDivElement>) => {
+      const active = movingRef.current
+      if (!active) return
+
+      let position = {
+        x: active.current.x,
+        y: active.current.y,
+      }
+
+      if (event) {
+        const point = getBoardPoint(
+          boardRef.current,
+          event.clientX,
+          event.clientY,
+        )
+        const bounds = getBoardBounds(boardRef.current)
+        if (point && bounds) {
+          const dx = point.x - active.startPointer.x
+          const dy = point.y - active.startPointer.y
+          position = clampRectToBounds(
+            {
+              ...active.origin,
+              x: active.origin.x + dx,
+              y: active.origin.y + dy,
+            },
+            bounds,
+          )
+        }
+      }
+
+      onMove(active.id, position)
+      syncMoving(null)
+    },
+    [boardRef, onMove, syncMoving],
+  )
+
+  // Handle pointer down on a note to start moving
   const handleNotePointerDown = useCallback(
     (note: Note, event: React.PointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return
@@ -64,53 +102,49 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
     [boardRef, syncMoving],
   )
 
-  // handle pointer move (= update the moving state)
+  // Handle pointer move to update the position of the moving note
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (!movingRef.current) return
+      const active = movingRef.current
+      if (!active) return
 
       const point = getBoardPoint(boardRef.current, event.clientX, event.clientY)
-      if (!point) return
+      const bounds = getBoardBounds(boardRef.current)
+      if (!point || !bounds) return
 
-      const dx = point.x - movingRef.current.startPointer.x
-      const dy = point.y - movingRef.current.startPointer.y
+      const dx = point.x - active.startPointer.x
+      const dy = point.y - active.startPointer.y
 
-      // update the moving state with the new current rectangle
       syncMoving({
-        ...movingRef.current,
+        ...active,
         current: clampRectToBounds(
           {
-            ...movingRef.current.origin,
-            x: movingRef.current.origin.x + dx,
-            y: movingRef.current.origin.y + dy,
+            ...active.origin,
+            x: active.origin.x + dx,
+            y: active.origin.y + dy,
           },
-          getBoardBounds(boardRef.current),
+          bounds,
         ),
       })
     },
     [boardRef, syncMoving],
   )
 
-  // handle pointer up (= stop moving the note)
-  const handlePointerUp = useCallback(() => {
-    if (!movingRef.current) return
+  // Handle pointer up to commit the move and release pointer capture
+  const handlePointerUp = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      commitMove(event)
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    },
+    [commitMove],
+  )
 
-    // move the note to the new position
-    onMove(movingRef.current.id, {
-      x: movingRef.current.current.x,
-      y: movingRef.current.current.y,
-    })
-
-    // reset the moving state
-    syncMoving(null)
-  }, [onMove, syncMoving])
-
-  // handle lost pointer capture, which is 
-  // triggered when the pointer is lost, for example when the user
-  // clicks outside of the board or when the user navigates away from the page.
+  // Handle lost pointer capture to ensure we commit the move if the pointer capture is lost unexpectedly
   const handleLostPointerCapture = useCallback(() => {
-    syncMoving(null)
-  }, [syncMoving])
+    commitMove()
+  }, [commitMove])
 
   const moveHandlers = {
     onPointerMove: handlePointerMove,

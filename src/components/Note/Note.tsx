@@ -10,19 +10,33 @@ type NotePointerHandlers = {
 type NoteProps = {
   note: NoteModel
   isDragging?: boolean
+  isResizing?: boolean
   onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
   pointerHandlers?: NotePointerHandlers
+  onResizePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void
+  resizePointerHandlers?: NotePointerHandlers
 }
 
 export function Note({
   note,
   isDragging = false,
+  isResizing = false,
   onPointerDown,
   pointerHandlers,
+  onResizePointerDown,
+  resizePointerHandlers,
 }: NoteProps) {
+  const noteClassName = [
+    styles.note,
+    isDragging ? styles.dragging : '',
+    isResizing ? styles.resizing : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <div
-      className={`${styles.note}${isDragging ? ` ${styles.dragging}` : ''}`}
+      className={noteClassName}
       style={{
         left: note.x,
         top: note.y,
@@ -33,6 +47,11 @@ export function Note({
       {...pointerHandlers}
     >
       Note
+      <div
+        className={styles.resizeHandle}
+        onPointerDown={onResizePointerDown}
+        {...resizePointerHandlers}
+      />
     </div>
   )
 }

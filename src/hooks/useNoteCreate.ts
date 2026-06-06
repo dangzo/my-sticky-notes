@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import type { Rect } from '@/types/note'
+import type { Point, Rect } from '@/types/note'
 import { getBoardBounds, getBoardPoint } from '@/utils/boardCoordinates'
 import {
   clampRectToBounds,
@@ -7,14 +7,12 @@ import {
   rectFromPoints,
 } from '@/utils/geometry'
 
-type Point = { x: number; y: number }
-
 type UseNoteCreationOptions = {
   boardRef: RefObject<HTMLDivElement | null>
   onCreate: (rect: Rect) => void
 }
 
-export function useNoteCreation({
+export function useNoteCreate({
   boardRef,
   onCreate,
 }: UseNoteCreationOptions) {

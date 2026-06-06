@@ -11,6 +11,7 @@ function App() {
         notes={notes}
         onCreateNote={addNote}
         onMoveNote={(id, position) => updateNote(id, position)}
+        onResizeNote={(id, size) => updateNote(id, size)}
       />
     </div>
   )
