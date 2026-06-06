@@ -53,11 +53,11 @@
   border: 1px solid rgba(17, 24, 39, 0.4);
   padding: 0;
   cursor: pointer;
-}
-
-.colorButton[data-selected='true'] {
-  outline: 2px solid rgba(17, 24, 39, 0.65);
-  outline-offset: 1px;
+ 
+  &[data-selected='true'] {
+    outline: 2px solid rgba(17, 24, 39, 0.65);
+    outline-offset: 1px;
+  }
 }
 
 .textarea {
@@ -71,18 +71,24 @@
   color: #1f2937;
   font: inherit;
   padding: 8px 12px 12px 8px;
-}
 
-.textarea::placeholder {
-  color: rgba(31, 41, 55, 0.55);
+  &::placeholder {
+    color: rgba(31, 41, 55, 0.55);
+  }
 }
 
 .dragging {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  
+  & .moveHandle {
+    cursor: grabbing;
+  }
 }
 
-.dragging .moveHandle {
-  cursor: grabbing;
+@-moz-document url-prefix() {
+  .dragging .moveHandle {
+    cursor: move;
+  }
 }
 
 .resizing {
@@ -97,15 +103,21 @@
   height: 16px;
   cursor: nwse-resize;
   touch-action: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid rgba(0, 0, 0, 0.35);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+  }
 }
 
-.resizeHandle::after {
-  content: '';
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid rgba(0, 0, 0, 0.35);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+@-moz-document url-prefix() {
+  .resizeHandle {
+    cursor: se-resize;
+  }
 }
