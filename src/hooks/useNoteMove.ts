@@ -8,6 +8,7 @@ type MovingState = {
   startPointer: Point
   origin: Rect
   current: Rect
+  element: HTMLDivElement
 }
 
 type UseNoteMoveOptions = {
@@ -16,24 +17,27 @@ type UseNoteMoveOptions = {
 }
 
 export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
-  const [moving, setMoving] = useState<MovingState | null>(null)
+  const [movingId, setMovingId] = useState<string | null>(null)
   const movingRef = useRef<MovingState | null>(null)
 
   // Sync state and ref to ensure we have the latest moving state in event handlers
   const syncMoving = useCallback((state: MovingState | null) => {
     movingRef.current = state
-    setMoving(state)
+    setMovingId(state?.id ?? null)
   }, [])
 
   // Get the current rect of a note, using the moving state if it's the active note being moved
   const getNoteRect = useCallback(
     (note: Note): Note => {
-      if (moving?.id === note.id) {
-        return { ...note, ...moving.current }
+      const active = movingRef.current
+
+      if (active?.id === note.id) {
+        return { ...note, ...active.current }
       }
+
       return note
     },
-    [moving],
+    [],
   )
 
   // Commit the move by calling onMove with the final position and clearing the moving state
@@ -102,11 +106,17 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
         height: note.height,
       }
 
+      const element =
+        event.currentTarget.parentElement instanceof HTMLDivElement
+          ? event.currentTarget.parentElement
+          : event.currentTarget
+
       syncMoving({
         id: note.id,
         startPointer: point,
         origin,
         current: origin,
+        element,
       })
 
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -133,19 +143,24 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
       const dx = point.x - active.startPointer.x
       const dy = point.y - active.startPointer.y
 
-      syncMoving({
+      const current = clampRectToBounds(
+        {
+          ...active.origin,
+          x: active.origin.x + dx,
+          y: active.origin.y + dy,
+        },
+        bounds,
+      )
+
+      movingRef.current = {
         ...active,
-        current: clampRectToBounds(
-          {
-            ...active.origin,
-            x: active.origin.x + dx,
-            y: active.origin.y + dy,
-          },
-          bounds,
-        ),
-      })
+        current,
+      }
+
+      active.element.style.left = `${current.x}px`
+      active.element.style.top = `${current.y}px`
     },
-    [boardRef, syncMoving],
+    [boardRef],
   )
 
   // Handle pointer up to commit the move and release pointer capture
@@ -178,7 +193,7 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
   }, [syncMoving])
 
   return {
-    draggingId: moving?.id ?? null,
+    draggingId: movingId,
     getNoteRect,
     handleNotePointerDown,
     moveHandlers,

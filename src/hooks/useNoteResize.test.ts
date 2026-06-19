@@ -95,6 +95,11 @@ describe('useNoteResize', () => {
       width: 200,
       height: 160,
     })
+    expect(board).toHaveStyle({
+      width: '200px',
+      height: '160px',
+    })
+    expect(onResize).not.toHaveBeenCalled()
   })
 
   it('commits bounded size on pointer up and releases capture', () => {

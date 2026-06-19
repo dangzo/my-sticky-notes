@@ -100,6 +100,10 @@ describe('useNoteMove', () => {
       width: 100,
       height: 80,
     })
+    expect(board).toHaveStyle({
+      left: '80px',
+      top: '90px',
+    })
     expect(onMove).not.toHaveBeenCalled()
   })
 

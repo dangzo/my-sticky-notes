@@ -23,7 +23,6 @@ type BoardProps = {
 
 type BoardNoteProps = {
   note: NoteModel
-  displayNote: NoteModel
   isDragging: boolean
   isResizing: boolean
   movePointerHandlers: NotePointerHandlers
@@ -43,7 +42,6 @@ type BoardNoteProps = {
 
 const BoardNote = memo(function BoardNote({
   note,
-  displayNote,
   isDragging,
   isResizing,
   movePointerHandlers,
@@ -90,7 +88,7 @@ const BoardNote = memo(function BoardNote({
 
   return (
     <Note
-      note={displayNote}
+      note={note}
       isDragging={isDragging}
       isResizing={isResizing}
       onPointerDown={handlePointerDown}
@@ -156,7 +154,6 @@ export function Board({
 
   const {
     draggingId,
-    getNoteRect: getMovedNoteRect,
     handleNotePointerDown,
     moveHandlers,
     cancelMove,
@@ -168,7 +165,6 @@ export function Board({
 
   const {
     resizingId,
-    getNoteRect: getResizedNoteRect,
     handleResizePointerDown,
     resizeHandlers,
   } = useNoteResize({
@@ -219,7 +215,6 @@ export function Board({
       <Guidelines />
 
       {notes.map((note) => {
-        const displayNote = getResizedNoteRect(getMovedNoteRect(note))
         const isDragging = draggingId === note.id
         const isResizing = resizingId === note.id
 
@@ -227,7 +222,6 @@ export function Board({
           <BoardNote
             key={note.id}
             note={note}
-            displayNote={displayNote}
             isDragging={isDragging}
             isResizing={isResizing}
             movePointerHandlers={movePointerHandlers}

@@ -7,6 +7,7 @@ type ResizingState = {
   id: string
   origin: Rect
   current: Rect
+  element: HTMLDivElement
 }
 
 type UseNoteResizeOptions = {
@@ -15,27 +16,30 @@ type UseNoteResizeOptions = {
 }
 
 export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
-  const [resizing, setResizing] = useState<ResizingState | null>(null)
+  const [resizingId, setResizingId] = useState<string | null>(null)
   const resizingRef = useRef<ResizingState | null>(null)
 
   // Sync state and ref to ensure we have the latest resizing state in event handlers
   const syncResizing = useCallback((state: ResizingState | null) => {
     resizingRef.current = state
-    setResizing(state)
+    setResizingId(state?.id ?? null)
   }, [])
 
   // Get the current rect of a note, using the resizing state if it's the active note being resized
   const getNoteRect = useCallback(
     (note: Note): Note => {
-      if (resizing?.id === note.id) {
+      const active = resizingRef.current
+
+      if (active?.id === note.id) {
         return {
           ...note,
-          ...resizing.current,
+          ...active.current,
         }
       }
+
       return note
     },
-    [resizing],
+    [],
   )
 
   // Commit the resize by calling onResize with the final size and clearing the resizing state
@@ -85,10 +89,16 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
         height: note.height,
       }
 
+      const element =
+        event.currentTarget.parentElement instanceof HTMLDivElement
+          ? event.currentTarget.parentElement
+          : event.currentTarget
+
       syncResizing({
         id: note.id,
         origin,
         current: origin,
+        element,
       })
       event.currentTarget.setPointerCapture(event.pointerId)
     },
@@ -115,12 +125,17 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
         return
       }
 
-      syncResizing({
+      const current = resizeRectFromBottomRight(active.origin, point, bounds)
+
+      resizingRef.current = {
         ...active,
-        current: resizeRectFromBottomRight(active.origin, point, bounds),
-      })
+        current,
+      }
+
+      active.element.style.width = `${current.width}px`
+      active.element.style.height = `${current.height}px`
     },
-    [boardRef, syncResizing],
+    [boardRef],
   )
 
   // Handle pointer up to commit the resize and release pointer capture
@@ -150,7 +165,7 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
   )
 
   return {
-    resizingId: resizing?.id ?? null,
+    resizingId,
     getNoteRect,
     handleResizePointerDown,
     resizeHandlers,
