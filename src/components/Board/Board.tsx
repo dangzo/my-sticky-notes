@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import type { Note as NoteModel } from '@/types/note'
 import { Note } from '@/components/Note/Note'
+import type { NotePointerHandlers } from '@/components/Note/Note.types'
 import { TrashZone } from '@/components/TrashZone/TrashZone'
 import { Guidelines } from '@/components/Guidelines/Guidelines'
 import { useNoteCreate } from '@/hooks/useNoteCreate'
@@ -20,6 +21,89 @@ type BoardProps = {
   onDeleteNote: (id: string) => void
 }
 
+type BoardNoteProps = {
+  note: NoteModel
+  displayNote: NoteModel
+  isDragging: boolean
+  isResizing: boolean
+  movePointerHandlers: NotePointerHandlers
+  resizeHandlers: NotePointerHandlers
+  onUpdateNoteText: (id: string, text: string) => void
+  onUpdateNoteColor: (id: string, color: string) => void
+  onBringNoteToFront: (id: string) => void
+  handleNotePointerDown: (
+    note: NoteModel,
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => void
+  handleResizePointerDown: (
+    note: NoteModel,
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => void
+}
+
+const BoardNote = memo(function BoardNote({
+  note,
+  displayNote,
+  isDragging,
+  isResizing,
+  movePointerHandlers,
+  resizeHandlers,
+  onUpdateNoteText,
+  onUpdateNoteColor,
+  onBringNoteToFront,
+  handleNotePointerDown,
+  handleResizePointerDown,
+}: BoardNoteProps) {
+  const handlePointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      onBringNoteToFront(note.id)
+      handleNotePointerDown(note, event)
+    },
+    [handleNotePointerDown, note, onBringNoteToFront],
+  )
+
+  const handleResizePointerDownCallback = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      onBringNoteToFront(note.id)
+      handleResizePointerDown(note, event)
+    },
+    [handleResizePointerDown, note, onBringNoteToFront],
+  )
+
+  const handleTextChange = useCallback(
+    (text: string) => {
+      onUpdateNoteText(note.id, text)
+    },
+    [note.id, onUpdateNoteText],
+  )
+
+  const handleColorChange = useCallback(
+    (color: string) => {
+      onUpdateNoteColor(note.id, color)
+    },
+    [note.id, onUpdateNoteColor],
+  )
+
+  const handleInteract = useCallback(() => {
+    onBringNoteToFront(note.id)
+  }, [note.id, onBringNoteToFront])
+
+  return (
+    <Note
+      note={displayNote}
+      isDragging={isDragging}
+      isResizing={isResizing}
+      onPointerDown={handlePointerDown}
+      pointerHandlers={movePointerHandlers}
+      onResizePointerDown={handleResizePointerDownCallback}
+      resizePointerHandlers={resizeHandlers}
+      onTextChange={handleTextChange}
+      onColorChange={handleColorChange}
+      onInteract={handleInteract}
+    />
+  )
+})
+
 export function Board({
   notes,
   onCreateNote,
@@ -32,6 +116,7 @@ export function Board({
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
   const trashZoneRef = useRef<HTMLDivElement>(null)
+  const draggingIdRef = useRef<string | null>(null)
   const [isDraggingOverTrash, setIsDraggingOverTrash] = useState(false)
 
   // self-explanatory:
@@ -60,13 +145,13 @@ export function Board({
    */
   const { preview, boardHandlers } = useNoteCreate({
     boardRef,
-      onCreate: (rect) =>
-        onCreateNote({
-          ...rect,
-          text: '',
-          color: DEFAULT_NOTE_COLOR,
-          zIndex: MIN_NOTE_Z_INDEX,
-        }),
+    onCreate: (rect) =>
+      onCreateNote({
+        ...rect,
+        text: '',
+        color: DEFAULT_NOTE_COLOR,
+        zIndex: MIN_NOTE_Z_INDEX,
+      }),
   })
 
   const {
@@ -91,34 +176,43 @@ export function Board({
     onResize: onResizeNote,
   })
 
-  const movePointerHandlers = {
-    onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
-      moveHandlers.onPointerMove?.(event)
-      if (!draggingId) return
+  draggingIdRef.current = draggingId
 
-      setIsDraggingOverTrash(isPointInsideTrashZone(event.clientX, event.clientY))
-    },
-    onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => {
-      const isOverTrash = isPointInsideTrashZone(event.clientX, event.clientY)
+  const movePointerHandlers = useMemo(
+    () => ({
+      onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => {
+        moveHandlers.onPointerMove?.(event)
 
-      if (isOverTrash && draggingId) {
-        onDeleteNote(draggingId)
-        cancelMove()
-
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          event.currentTarget.releasePointerCapture(event.pointerId)
+        if (!draggingIdRef.current) {
+          return
         }
-      } else {
-        moveHandlers.onPointerUp?.(event)
-      }
 
-      setIsDraggingOverTrash(false)
-    },
-    onLostPointerCapture: () => {
-      moveHandlers.onLostPointerCapture?.()
-      setIsDraggingOverTrash(false)
-    },
-  }
+        setIsDraggingOverTrash(isPointInsideTrashZone(event.clientX, event.clientY))
+      },
+      onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => {
+        const activeDraggingId = draggingIdRef.current
+        const isOverTrash = isPointInsideTrashZone(event.clientX, event.clientY)
+
+        if (isOverTrash && activeDraggingId) {
+          onDeleteNote(activeDraggingId)
+          cancelMove()
+
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId)
+          }
+        } else {
+          moveHandlers.onPointerUp?.(event)
+        }
+
+        setIsDraggingOverTrash(false)
+      },
+      onLostPointerCapture: () => {
+        moveHandlers.onLostPointerCapture?.()
+        setIsDraggingOverTrash(false)
+      },
+    }),
+    [cancelMove, isPointInsideTrashZone, moveHandlers, onDeleteNote],
+  )
 
   return (
     <div ref={boardRef} className={styles.board} {...boardHandlers}>
@@ -130,24 +224,19 @@ export function Board({
         const isResizing = resizingId === note.id
 
         return (
-          <Note
+          <BoardNote
             key={note.id}
-            note={displayNote}
+            note={note}
+            displayNote={displayNote}
             isDragging={isDragging}
             isResizing={isResizing}
-            onPointerDown={(event) => {
-              onBringNoteToFront(note.id)
-              handleNotePointerDown(note, event)
-            }}
-            pointerHandlers={movePointerHandlers}
-            onResizePointerDown={(event) => {
-              onBringNoteToFront(note.id)
-              handleResizePointerDown(note, event)
-            }}
-            resizePointerHandlers={resizeHandlers}
-            onTextChange={(text) => onUpdateNoteText(note.id, text)}
-            onColorChange={(color) => onUpdateNoteColor(note.id, color)}
-            onInteract={() => onBringNoteToFront(note.id)}
+            movePointerHandlers={movePointerHandlers}
+            resizeHandlers={resizeHandlers}
+            onUpdateNoteText={onUpdateNoteText}
+            onUpdateNoteColor={onUpdateNoteColor}
+            onBringNoteToFront={onBringNoteToFront}
+            handleNotePointerDown={handleNotePointerDown}
+            handleResizePointerDown={handleResizePointerDown}
           />
         )
       })}

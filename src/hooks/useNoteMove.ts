@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Note, Point, Rect } from '@/types/note'
 import { getBoardBounds, getBoardPoint } from '@/utils/boardCoordinates'
 import { clampRectToBounds } from '@/utils/geometry'
@@ -164,11 +164,14 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
     commitMove()
   }, [commitMove])
 
-  const moveHandlers = {
-    onPointerMove: handlePointerMove,
-    onPointerUp: handlePointerUp,
-    onLostPointerCapture: handleLostPointerCapture,
-  }
+  const moveHandlers = useMemo(
+    () => ({
+      onPointerMove: handlePointerMove,
+      onPointerUp: handlePointerUp,
+      onLostPointerCapture: handleLostPointerCapture,
+    }),
+    [handleLostPointerCapture, handlePointerMove, handlePointerUp],
+  )
 
   const cancelMove = useCallback(() => {
     syncMoving(null)

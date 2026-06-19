@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { DEFAULT_NOTE_COLOR, MIN_NOTE_Z_INDEX } from '../../data/note'
 import { NoteBody } from './NoteBody'
 import { NoteHeader } from './NoteHeader'
@@ -5,7 +6,7 @@ import { NoteResizeHandler } from './NoteResizeHandler'
 import type { NoteProps } from './Note.types'
 import styles from './Note.module.css'
 
-export function Note({
+export const Note = memo(function Note({
   note,
   isDragging = false,
   isResizing = false,
@@ -55,4 +56,4 @@ export function Note({
       />
     </div>
   )
-}
+})

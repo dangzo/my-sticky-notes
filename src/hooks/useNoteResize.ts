@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Note, Rect } from '@/types/note'
 import { getBoardBounds, getBoardPoint } from '@/utils/boardCoordinates'
 import { resizeRectFromBottomRight } from '@/utils/geometry'
@@ -140,11 +140,14 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
     commitResize()
   }, [commitResize])
 
-  const resizeHandlers = {
-    onPointerMove: handlePointerMove,
-    onPointerUp: handlePointerUp,
-    onLostPointerCapture: handleLostPointerCapture,
-  }
+  const resizeHandlers = useMemo(
+    () => ({
+      onPointerMove: handlePointerMove,
+      onPointerUp: handlePointerUp,
+      onLostPointerCapture: handleLostPointerCapture,
+    }),
+    [handleLostPointerCapture, handlePointerMove, handlePointerUp],
+  )
 
   return {
     resizingId: resizing?.id ?? null,
