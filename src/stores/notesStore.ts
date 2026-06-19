@@ -1,14 +1,14 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { NotesState } from './notesStore.types'
-import { DEFAULT_NOTE_COLOR } from '@/data/note'
+import { DEFAULT_NOTE_COLOR, MIN_NOTE_Z_INDEX } from '@/data/note'
 import type { Note } from '@/types/note'
 
 function getNextZIndex(notes: Note[]): number {
   const maxZIndex = notes.reduce((max, note) => {
-    const currentZIndex = note.zIndex ?? 1
+    const currentZIndex = note.zIndex ?? MIN_NOTE_Z_INDEX
     return Math.max(max, currentZIndex)
-  }, 0)
+  }, MIN_NOTE_Z_INDEX - 1)
 
   return maxZIndex + 1
 }

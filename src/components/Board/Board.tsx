@@ -6,7 +6,7 @@ import { Guidelines } from '@/components/Guidelines/Guidelines'
 import { useNoteCreate } from '@/hooks/useNoteCreate'
 import { useNoteMove } from '@/hooks/useNoteMove'
 import { useNoteResize } from '@/hooks/useNoteResize'
-import { DEFAULT_NOTE_COLOR } from '@/data/note'
+import { DEFAULT_NOTE_COLOR, MIN_NOTE_Z_INDEX } from '@/data/note'
 import styles from './Board.module.css'
 
 type BoardProps = {
@@ -60,13 +60,13 @@ export function Board({
    */
   const { preview, boardHandlers } = useNoteCreate({
     boardRef,
-    onCreate: (rect) =>
-      onCreateNote({
-        ...rect,
-        text: '',
-        color: DEFAULT_NOTE_COLOR,
-        zIndex: 1,
-      }),
+      onCreate: (rect) =>
+        onCreateNote({
+          ...rect,
+          text: '',
+          color: DEFAULT_NOTE_COLOR,
+          zIndex: MIN_NOTE_Z_INDEX,
+        }),
   })
 
   const {

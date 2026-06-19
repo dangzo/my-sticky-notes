@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useRef } from 'react'
+import { MIN_NOTE_Z_INDEX } from '@/data/note'
 import type { Note } from '@/types/note'
 import { useNoteMove } from './useNoteMove'
 
@@ -62,7 +63,7 @@ const note: Note = {
   height: 80,
   text: 'move me',
   color: '#fef9c3',
-  zIndex: 1,
+  zIndex: MIN_NOTE_Z_INDEX,
 }
 
 describe('useNoteMove', () => {

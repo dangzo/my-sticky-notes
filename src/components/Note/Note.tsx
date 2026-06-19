@@ -1,4 +1,4 @@
-import { DEFAULT_NOTE_COLOR } from '../../data/note'
+import { DEFAULT_NOTE_COLOR, MIN_NOTE_Z_INDEX } from '../../data/note'
 import { NoteBody } from './NoteBody'
 import { NoteHeader } from './NoteHeader'
 import { NoteResizeHandler } from './NoteResizeHandler'
@@ -18,7 +18,7 @@ export function Note({
   resizePointerHandlers,
 }: NoteProps) {
   const noteColor = note.color || DEFAULT_NOTE_COLOR
-  const noteZIndex = isDragging || isResizing ? 100 : (note.zIndex ?? 1)
+  const noteZIndex = isDragging || isResizing ? 100 : (note.zIndex ?? MIN_NOTE_Z_INDEX)
 
   const noteClassName = [
     styles.note,

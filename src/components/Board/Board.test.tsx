@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { MIN_NOTE_Z_INDEX } from '@/data/note'
 import type { Note as NoteModel } from '@/types/note'
 import { Board } from './Board'
 
@@ -11,7 +12,7 @@ const note: NoteModel = {
   height: 180,
   text: 'board note',
   color: '#fef9c3',
-  zIndex: 1,
+  zIndex: MIN_NOTE_Z_INDEX,
 }
 
 function renderBoard() {

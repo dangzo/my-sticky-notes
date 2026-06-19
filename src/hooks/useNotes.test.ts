@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useNotesStore } from '@/stores/notesStore'
+import { MIN_NOTE_Z_INDEX } from '@/data/note'
 import { useNotes } from './useNotes'
 
 describe('useNotes', () => {
@@ -25,7 +26,7 @@ describe('useNotes', () => {
         height: 100,
         text: 'from hook',
         color: '#fce7f3',
-        zIndex: 1,
+        zIndex: MIN_NOTE_Z_INDEX,
       })
     })
 
@@ -42,7 +43,7 @@ describe('useNotes', () => {
     })
 
     expect(result.current.notes[0].text).toBe('updated from hook')
-    expect(result.current.notes[0].zIndex).toBe(2)
+    expect(result.current.notes[0].zIndex).toBe(11)
 
     act(() => {
       result.current.removeNote('hook-note-id-1-2-3')

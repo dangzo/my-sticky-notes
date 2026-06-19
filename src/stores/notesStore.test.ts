@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useNotesStore } from './notesStore'
-import { DEFAULT_NOTE_COLOR } from '@/data/note'
+import { DEFAULT_NOTE_COLOR, MIN_NOTE_Z_INDEX } from '@/data/note'
 
 function resetStore() {
   useNotesStore.setState({ notes: [] })
@@ -38,7 +38,7 @@ describe('useNotesStore', () => {
       height: 120,
       text: 'new',
       color: '',
-      zIndex: 1,
+      zIndex: MIN_NOTE_Z_INDEX,
     })
 
     const notes = useNotesStore.getState().notes
@@ -47,7 +47,7 @@ describe('useNotesStore', () => {
     const newNote = notes[1]
     expect(newNote.id).toBe('generated-id-1-2-3')
     expect(newNote.color).toBe(DEFAULT_NOTE_COLOR)
-    expect(newNote.zIndex).toBe(5)
+    expect(newNote.zIndex).toBe(10)
     expect(randomUUIDSpy).toHaveBeenCalledTimes(1)
   })
 
@@ -62,7 +62,7 @@ describe('useNotesStore', () => {
           height: 120,
           text: 'first',
           color: '#fee2e2',
-          zIndex: 1,
+          zIndex: MIN_NOTE_Z_INDEX,
         },
         {
           id: 'n2',
@@ -119,7 +119,7 @@ describe('useNotesStore', () => {
     useNotesStore.getState().bringNoteToFront('n1')
 
     const [n1, n2] = useNotesStore.getState().notes
-    expect(n1.zIndex).toBe(8)
+    expect(n1.zIndex).toBe(10)
     expect(n2.zIndex).toBe(7)
   })
 
@@ -134,7 +134,7 @@ describe('useNotesStore', () => {
           height: 120,
           text: 'first',
           color: '#fee2e2',
-          zIndex: 1,
+          zIndex: MIN_NOTE_Z_INDEX,
         },
         {
           id: 'n2',
@@ -168,7 +168,7 @@ describe('useNotesStore', () => {
       height: 90,
       text: 'persist me',
       color: '#dcfce7',
-      zIndex: 1,
+      zIndex: MIN_NOTE_Z_INDEX,
     })
 
     const raw = localStorage.getItem('my-sticky-notes')
