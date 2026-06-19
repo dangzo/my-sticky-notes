@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import styles from './TrashZone.module.css'
 
 type TrashZoneProps = {
@@ -10,7 +11,7 @@ type TrashZoneProps = {
   onDrop?: (event: React.DragEvent<HTMLDivElement>) => void
 }
 
-export function TrashZone({
+export const TrashZone = memo(function TrashZone({
   isActive = false,
   className,
   zoneRef,
@@ -50,4 +51,4 @@ export function TrashZone({
       <span className={styles.label}>Drop note here to delete</span>
     </div>
   )
-}
+})
