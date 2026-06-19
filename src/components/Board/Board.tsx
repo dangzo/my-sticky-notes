@@ -38,7 +38,9 @@ export function Board({
   // - checks if the given clientX and clientY coordinates are inside the trash zone
   const isPointInsideTrashZone = useCallback((clientX: number, clientY: number) => {
     const trashZone = trashZoneRef.current
-    if (!trashZone) return false
+    if (!trashZone) {
+      return false
+    }
 
     const trashBounds = trashZone.getBoundingClientRect()
     return (

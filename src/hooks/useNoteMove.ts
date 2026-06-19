@@ -40,7 +40,10 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
   const commitMove = useCallback(
     (event?: React.PointerEvent<HTMLDivElement>) => {
       const active = movingRef.current
-      if (!active) return
+
+      if (!active) {
+        return
+      }
 
       let position = {
         x: active.current.x,
@@ -53,10 +56,13 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
           event.clientX,
           event.clientY,
         )
+
         const bounds = getBoardBounds(boardRef.current)
+
         if (point && bounds) {
           const dx = point.x - active.startPointer.x
           const dy = point.y - active.startPointer.y
+
           position = clampRectToBounds(
             {
               ...active.origin,
@@ -77,12 +83,17 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
   // Handle pointer down on a note to start moving
   const handleNotePointerDown = useCallback(
     (note: Note, event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.button !== 0) return
+      if (event.button !== 0) {
+        return
+      }
 
       event.stopPropagation()
 
       const point = getBoardPoint(boardRef.current, event.clientX, event.clientY)
-      if (!point) return
+
+      if (!point) {
+        return
+      }
 
       const origin: Rect = {
         x: note.x,
@@ -97,6 +108,7 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
         origin,
         current: origin,
       })
+
       event.currentTarget.setPointerCapture(event.pointerId)
     },
     [boardRef, syncMoving],
@@ -106,11 +118,17 @@ export function useNoteMove({ boardRef, onMove }: UseNoteMoveOptions) {
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const active = movingRef.current
-      if (!active) return
+
+      if (!active) {
+        return
+      }
 
       const point = getBoardPoint(boardRef.current, event.clientX, event.clientY)
       const bounds = getBoardBounds(boardRef.current)
-      if (!point || !bounds) return
+
+      if (!point || !bounds) {
+        return
+      }
 
       const dx = point.x - active.startPointer.x
       const dy = point.y - active.startPointer.y

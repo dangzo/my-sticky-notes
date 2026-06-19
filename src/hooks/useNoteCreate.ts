@@ -32,11 +32,19 @@ export function useNoteCreate({
   // handle pointer down (= start creating the note)
   const handlePointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.button !== 0) return
-      if (event.target !== event.currentTarget) return
+      if (event.button !== 0) {
+        return
+      }
+
+      if (event.target !== event.currentTarget) {
+        return
+      }
 
       const point = toBoardPoint(event.clientX, event.clientY)
-      if (!point) return
+
+      if (!point) {
+        return
+      }
 
       startRef.current = point
       setPreview({ x: point.x, y: point.y, width: 0, height: 0 })
@@ -48,10 +56,15 @@ export function useNoteCreate({
   // handle pointer move (= update the preview)
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (!startRef.current) return
+      if (!startRef.current) {
+        return
+      }
 
       const point = toBoardPoint(event.clientX, event.clientY)
-      if (!point) return
+
+      if (!point) {
+        return
+      }
 
       setPreview(
         rectFromPoints(

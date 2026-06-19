@@ -28,7 +28,10 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
   const getNoteRect = useCallback(
     (note: Note): Note => {
       if (resizing?.id === note.id) {
-        return { ...note, ...resizing.current }
+        return {
+          ...note,
+          ...resizing.current,
+        }
       }
       return note
     },
@@ -52,7 +55,9 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
           event.clientX,
           event.clientY,
         )
+
         const bounds = getBoardBounds(boardRef.current)
+
         if (point && bounds) {
           size = resizeRectFromBottomRight(active.origin, point, bounds)
         }
@@ -67,7 +72,9 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
   // Handle pointer down on a note's resize handle to start resizing
   const handleResizePointerDown = useCallback(
     (note: Note, event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.button !== 0) return
+      if (event.button !== 0) {
+        return
+      }
 
       event.stopPropagation()
 
@@ -92,15 +99,21 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const active = resizingRef.current
-      if (!active) return
+      if (!active) {
+        return
+      }
 
       const point = getBoardPoint(
         boardRef.current,
         event.clientX,
         event.clientY,
       )
+
       const bounds = getBoardBounds(boardRef.current)
-      if (!point || !bounds) return
+
+      if (!point || !bounds) {
+        return
+      }
 
       syncResizing({
         ...active,
@@ -114,6 +127,7 @@ export function useNoteResize({ boardRef, onResize }: UseNoteResizeOptions) {
   const handlePointerUp = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       commitResize(event)
+
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId)
       }
